@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>All-in-One Math Quiz (Graphs, Slopes, Derivatives)</title>
+<style>
+  :root{
+    --bg:#0f172a; --panel:#111827; --ink:#e5e7eb; --muted:#9ca3af;
+    --accent:#60a5fa; --ok:#22c55e; --bad:#ef4444;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,Segoe UI,Inter,Roboto,Arial,sans-serif;line-height:1.5}
+  .wrap{max-width:1000px;margin:28px auto;padding:0 16px}
+  .card{background:var(--panel);border:1px solid #1f2937;border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.35);overflow:hidden}
+  header{padding:16px 20px;border-bottom:1px solid #1f2937;display:flex;justify-content:space-between;align-items:center;gap:12px}
+  h1{margin:0;font-size:20px}
+  .muted{color:var(--muted)}
+  .content{padding:18px 18px 6px}
+  .q{padding:16px;border:1px solid #1f2937;border-radius:14px;margin:0 0 16px;background:#0b1220}
+  .q h2{margin:0 0 8px;font-size:18px}
+  .prompt{margin:6px 0 10px}
+  .choices{display:grid;gap:8px;margin-top:8px}
+  label.choice{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid #1f2937;border-radius:10px;background:#0b1322;cursor:pointer}
+  label.choice:hover{border-color:#26334d}
+  input[type=radio]{margin-top:2px}
+  .answer{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .answer input[type=text], .answer textarea{
+    width:min(560px,100%); padding:10px 12px; border-radius:10px; border:1px solid #1f2937; background:#0b1322; color:var(--ink); font-size:15px;
+  }
+  .tinyNote{font-size:12px;color:var(--muted);margin-top:4px}
+  canvas{display:block;background:#0b1020;border:1px solid #1f2937;border-radius:12px;width:100%;max-width:560px;height:auto;margin:10px 0}
+  svg.coord { width:100%; height:auto; display:block; background:#0b1020; border:1px solid #1f2937; border-radius:12px; margin:10px 0 }
+  .bottom{padding:14px 18px;border-top:1px solid #1f2937;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  button{background:#111827;color:var(--ink);border:1px solid #1f2937;padding:10px 14px;border-radius:10px;cursor:pointer;font-size:15px}
+  button.primary{background:var(--accent);color:#0b1020;border-color:transparent}
+  button[disabled]{opacity:.55;cursor:not-allowed}
+  .results{padding:18px;border-top:1px solid #1f2937;display:none}
+  .score{font-weight:700;margin-bottom:10px}
+  .explain{display:none;margin-top:8px;color:var(--muted);font-size:14px}
+  .badge{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid #1f2937;background:#0b1220;color:var(--muted);font-size:12px}
+  .correct{color:var(--ok)} .incorrect{color:var(--bad)}
+  .feedback-line{margin-top:8px}
+  @media print{
+    body{background:#fff;color:#000}
+    .card{box-shadow:none}
+    svg.coord, canvas{background:#fff;border-color:#000}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <header>
+        <h1>All-in-One Math Quiz</h1>
+        <div class="muted" id="progress">0 / 17 answered</div>
+      </header>
+
+      <div class="content" id="quiz">
+
+        <!-- ==== PART A: Original 8 MC Graph & Slope ==== -->
+
+        <!-- Q1 hidden-equation graph: y = 2x + 10 (ask slope sign) -->
+        <section class="q" data-type="mc" data-correct="Positive">
+          <h2>Q1</h2>
+          <div class="prompt"><strong>A line is graphed below (equation hidden).</strong> What is the sign/type of its slope?</div>
+          <canvas width="560" height="360" data-graph="line" data-m="2" data-b="10"></canvas>
+          <div class="choices" role="radiogroup" aria-label="Q1 choices">
+            <label class="choice"><input type="radio" name="q1" value="Positive"> Positive</label>
+            <label class="choice"><input type="radio" name="q1" value="Negative"> Negative</label>
+            <label class="choice"><input type="radio" name="q1" value="Zero"> Zero</label>
+            <label class="choice"><input type="radio" name="q1" value="Undefined"> Undefined</label>
+          </div>
+          <div class="explain">The line rises as x increases, so its slope is <strong>positive</strong>.</div>
+        </section>
+
+        <!-- Q2 graph x=5 (slope undefined) -->
+        <section class="q" data-type="mc" data-correct="Undefined">
+          <h2>Q2</h2>
+          <div class="prompt"><strong>Consider the vertical line x = 5.</strong> What is its slope?</div>
+          <canvas width="560" height="360" data-graph="vertical" data-x="5"></canvas>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="q2" value="Positive"> Positive</label>
+            <label class="choice"><input type="radio" name="q2" value="Negative"> Negative</label>
+            <label class="choice"><input type="radio" name="q2" value="Zero"> Zero</label>
+            <label class="choice"><input type="radio" name="q2" value="Undefined"> Undefined</label>
+          </div>
+          <div class="explain">Vertical lines have <strong>undefined</strong> slope (run = 0).</div>
+        </section>
+
+        <!-- Q3 horizontal y=-3 (slope zero) -->
+        <section class="q" data-type="mc" data-correct="Zero">
+          <h2>Q3</h2>
+          <div class="prompt"><strong>The horizontal line y = −3 is shown.</strong> What is its slope?</div>
+          <canvas width="560" height="360" data-graph="horizontal" data-y="-3"></canvas>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="q3" value="Positive"> Positive</label>
+            <label class="choice"><input type="radio" name="q3" value="Negative"> Negative</label>
+            <label class="choice"><input type="radio" name="q3" value="Zero"> Zero</label>
+            <label class="choice"><input type="radio" name="q3" value="Undefined"> Undefined</label>
+          </div>
+          <div class="explain">Horizontal lines have slope <strong>0</strong>.</div>
+        </section>
+
+        <!-- Q4 sign of slope in y = -x + 4 -->
+        <section class="q" data-type="mc" data-correct="Negative">
+          <h2>Q4</h2>
+          <div class="prompt">For the equation <strong>y = −x + 4</strong>, is the slope positive or negative?</div>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="q4" value="Positive"> Positive</label>
+            <label class="choice"><input type="radio" name="q4" value="Negative"> Negative</label>
+            <label class="choice"><input type="radio" name="q4" value="Zero"> Zero</label>
+            <label class="choice"><input type="radio" name="q4" value="Undefined"> Undefined</label>
+          </div>
+          <div class="explain">Slope is the coefficient of x. Here it’s −1, which is <strong>negative</strong>.</div>
+        </section>
+
+        <!-- Q5 y-intercept of y = 2x - 7 -->
+        <section class="q" data-type="mc" data-correct="-7">
+          <h2>Q5</h2>
+          <div class="prompt">What is the <strong>y-intercept</strong> of the line <strong>y = 2x − 7</strong>?</div>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="q5" value="-7"> −7</label>
+            <label class="choice"><input type="radio" name="q5" value="2"> 2</label>
+            <label class="choice"><input type="radio" name="q5" value="7"> 7</label>
+            <label class="choice"><input type="radio" name="q5" value="0"> 0</label>
+          </div>
+          <div class="explain">In y = mx + b, the y-intercept is b. Here, b = <strong>−7</strong>.</div>
+        </section>
+
+        <!-- Q6 slope through (0,2) and (3,2) -->
+        <section class="q" data-type="mc" data-correct="Zero">
+          <h2>Q6</h2>
+          <div class="prompt">What is the slope of the line through <strong>(0, 2)</strong> and <strong>(3, 2)</strong>?</div>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="q6" value="Positive"> Positive</label>
+            <label class="choice"><input type="radio" name="q6" value="Negative"> Negative</label>
+            <label class="choice"><input type="radio" name="q6" value="Zero"> Zero</label>
+            <label class="choice"><input type="radio" name="q6" value="Undefined"> Undefined</label>
+          </div>
+          <div class="explain">Slope = (2−2)/(3−0) = 0/3 = <strong>0</strong>.</div>
+        </section>
+
+        <!-- Q7 slope through (1,1) and (1,5) -->
+        <section class="q" data-type="mc" data-correct="Undefined">
+          <h2>Q7</h2>
+          <div class="prompt">What is the slope of the line through <strong>(1, 1)</strong> and <strong>(1, 5)</strong>?</div>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="q7" value="Positive"> Positive</label>
+            <label class="choice"><input type="radio" name="q7" value="Negative"> Negative</label>
+            <label class="choice"><input type="radio" name="q7" value="Zero"> Zero</label>
+            <label class="choice"><input type="radio" name="q7" value="Undefined"> Undefined</label>
+          </div>
+          <div class="explain">Slope = (5−1)/(1−1) = 4/0 → <strong>undefined</strong> (vertical line).</div>
+        </section>
+
+        <!-- Q8 vertical line through x = -2 -->
+        <section class="q" data-type="mc" data-correct="x = -2">
+          <h2>Q8</h2>
+          <div class="prompt">Which equation is a <strong>vertical</strong> line through <strong>x = −2</strong>?</div>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="q8" value="x = -2"> x = −2</label>
+            <label class="choice"><input type="radio" name="q8" value="y = -2"> y = −2</label>
+            <label class="choice"><input type="radio" name="q8" value="y = x - 2"> y = x − 2</label>
+            <label class="choice"><input type="radio" name="q8" value="y = -2x"> y = −2x</label>
+          </div>
+          <div class="explain">Vertical lines have the form <strong>x = constant</strong>, so x = −2.</div>
+        </section>
+
+        <!-- ==== PART B: Your 9 Worksheet Questions (now interactive) ==== -->
+
+        <!-- Q9 (former Q1): coords of A -->
+        <section class="q" data-type="free-point" data-figure="#q9-plane">
+          <h2>Q9</h2>
+          <div class="prompt">Write the coordinates of point A shown below.</div>
+          <svg class="coord" id="q9-plane" data-x="3" data-y="-2" data-xmin="-6" data-xmax="6" data-ymin="-6" data-ymax="6" width="420" height="240" role="img" aria-label="Coordinate plane with a point A"></svg>
+          <div class="answer">
+            <input type="text" placeholder="e.g., (3, -2) or 3,-2" name="q9">
+          </div>
+          <div class="explain">Read the x and y values of point A: here it’s <strong>(3, −2)</strong>.</div>
+        </section>
+
+        <!-- Q10 (former Q2): slope of segment -->
+        <section class="q" data-type="free-slope" data-figure="#q10-plane">
+          <h2>Q10</h2>
+          <div class="prompt">Calculate the slope of the line segment connecting the labeled points.</div>
+          <svg class="coord" id="q10-plane" data-x1="-4" data-y1="1" data-x2="2" data-y2="4" data-label-endpoints="true" data-xmin="-6" data-xmax="6" data-ymin="-6" data-ymax="6" width="420" height="240"></svg>
+          <div class="answer">
+            <input type="text" placeholder="e.g., 1/2 or 0.5" name="q10">
+          </div>
+          <div class="explain">Slope m = (4−1)/(2−(−4)) = 3/6 = <strong>1/2 (0.5)</strong>.</div>
+        </section>
+
+        <!-- Q11 (former Q3): equation of line passing through A (line shown) -->
+        <section class="q" data-type="free-line-eq" data-figure="#q11-plane">
+          <h2>Q11</h2>
+          <div class="prompt">Find the equation of the line shown that passes through A. Use the form <strong>y = mx + b</strong>.</div>
+          <svg class="coord" id="q11-plane" data-slope="0.5" data-b="-1" data-x="2" data-y="0" data-xmin="-6" data-xmax="6" data-ymin="-6" data-ymax="6" width="420" height="240"></svg>
+          <div class="answer">
+            <input type="text" placeholder="e.g., y = 0.5x - 1" name="q11">
+          </div>
+          <div class="explain">From the graph, m = 0.5 and b = −1, so <strong>y = 0.5x − 1</strong>.</div>
+        </section>
+
+        <!-- Q12 (former Q4): point on line yes/no -->
+        <section class="q" data-type="mc" data-correct="Yes">
+          <h2>Q12</h2>
+          <div class="prompt">Consider the line <strong>y = −2x + 5</strong> and the point <strong>P(1, 3)</strong>. Is P on the line?</div>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="q12" value="Yes"> Yes</label>
+            <label class="choice"><input type="radio" name="q12" value="No"> No</label>
+          </div>
+          <div class="explain">Compute y: −2(1)+5 = 3, which equals P’s y. So <strong>Yes</strong>.</div>
+        </section>
+
+        <!-- Q13 (former Q5): line through two points -->
+        <section class="q" data-type="free-line-two-pts" data-pts="(-3,5),(4,-2)">
+          <h2>Q13</h2>
+          <div class="prompt">Find the equation of the line that passes through <strong>(−3, 5)</strong> and <strong>(4, −2)</strong>. Use <strong>y = mx + b</strong>.</div>
+          <div class="answer">
+            <input type="text" placeholder="e.g., y = -x + 2" name="q13">
+          </div>
+          <div class="explain">Slope m = (−2−5)/(4−(−3)) = −7/7 = −1; then b from 5 = (−1)(−3) + b ⇒ b = 2. So <strong>y = −x + 2</strong>.</div>
+        </section>
+
+        <!-- Q14 (former Q6): derivative sign at A on quadratic -->
+        <section class="q" data-type="deriv-sign" data-figure="#q14-plane">
+          <h2>Q14</h2>
+          <div class="prompt">At point A on the graph below, is the derivative positive or negative?</div>
+          <svg class="coord" id="q14-plane" data-curve-type="poly2" data-a="0.15" data-b="-0.2" data-c="-1" data-cx="2" data-xmin="-6" data-xmax="6" data-ymin="-6" data-ymax="6" width="420" height="240"></svg>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="q14" value="Positive"> Positive</label>
+            <label class="choice"><input type="radio" name="q14" value="Negative"> Negative</label>
+          </div>
+          <div class="explain">For f(x)=ax²+bx+c, f′(x)=2ax+b. At x=2: 2·0.15·2 − 0.2 = 0.4, so <strong>positive</strong>.</div>
+        </section>
+
+        <!-- Q15 (former Q7): points where derivative = 0 on sine -->
+        <section class="q" data-type="list-points-deriv-zero" data-figure="#q15-plane" data-f="sin" data-a="2" data-k="1" data-phase="0" data-offset="0" data-xmin="-7" data-xmax="7">
+          <h2>Q15</h2>
+          <div class="prompt">On the sine graph below, list the point(s) where the derivative is zero (local maxima/minima). Enter coordinates like (x, y), comma-separated.</div>
+          <svg class="coord" id="q15-plane"
+            data-curve-type="sin"
+            data-a="2" data-k="1" data-phase="0" data-offset="0"
+            data-mark-extrema="true"
+            data-xmin="-7" data-xmax="7" data-ymin="-3" data-ymax="3"
+            width="560" height="260"></svg>
+          <div class="answer">
+            <textarea rows="2" placeholder="e.g., (-4.7, 2), (-1.6, -2), (1.6, 2), (4.7, -2)" name="q15"></textarea>
+          </div>
+          <div class="tinyNote">Tip: values at ~x = -4.7, -1.6, 1.6, 4.7 within this window.</div>
+          <div class="explain">For y=2sin(x), f′(x)=2cos(x)=0 at x=π/2+nπ (extrema). Points are approximately <strong>(−4.7, 2), (−1.6, −2), (1.6, 2), (4.7, −2)</strong>.</div>
+        </section>
+
+        <!-- Q16 (former Q8): zeros of derivative of sin(x) (cosine) -->
+        <section class="q" data-type="list-points-zeros" data-figure="#q16-plane" data-f="cos" data-xmin="-7" data-xmax="7">
+          <h2>Q16</h2>
+          <div class="prompt">Below is the graph of <strong>f′(x) for f(x)=sin(x)</strong> (i.e., cosine). List all the points where <strong>f′(x)=0</strong> in the shown window.</div>
+          <svg class="coord" id="q16-plane"
+            data-curve-type="sin"
+            data-a="2" data-k="1" data-phase="1.57079632679" data-offset="0"
+            data-mark-zeros="true" data-mark-extrema="true" data-randcount="2"
+            data-xmin="-7" data-xmax="7" data-ymin="-3" data-ymax="3"
+            width="560" height="260"></svg>
+          <div class="answer">
+            <textarea rows="2" placeholder="e.g., (-4.7, 0), (-1.6, 0), (1.6, 0), (4.7, 0)" name="q16"></textarea>
+          </div>
+          <div class="explain">Since f′(x)=cos(x), zeros occur at x=π/2+nπ ≈ −4.7, −1.6, 1.6, 4.7 with y=0.</div>
+        </section>
+
+        <!-- Q17 (former Q9): tangent line at x0=2 -->
+        <section class="q" data-type="free-tangent">
+          <h2>Q17</h2>
+          <div class="prompt">Given <strong>f(x)=2x²−3x+1</strong>, with <strong>f′(x)=4x−3</strong> and <strong>x₀=2</strong>, write the equation of the tangent line at x=x₀ in the form <strong>y = mx + b</strong>.</div>
+          <div class="answer">
+            <input type="text" placeholder="e.g., y = 5x - 7" name="q17">
+          </div>
+          <div class="explain">f(2)=3 and f′(2)=5 → y−3 = 5(x−2) ⇒ <strong>y = 5x − 7</strong>.</div>
+        </section>
+
+      </div>
+
+      <div class="bottom">
+        <div><span class="badge" id="answeredBadge">0 / 17 answered</span></div>
+        <div>
+          <button id="resetBtn" title="Clear all answers">Reset</button>
+          <button id="submitBtn" class="primary" title="Grade the whole quiz">Submit Test</button>
+        </div>
+      </div>
+
+      <div class="results" id="results">
+        <div class="score" id="scoreText"></div>
+        <div class="muted">Answers are now revealed under each question.</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ---------- Helpers ---------- */
+function countAnswered(){
+  const qEls = Array.from(document.querySelectorAll('.q'));
+  let n=0;
+  qEls.forEach((q, idx)=>{
+    const type = q.dataset.type || 'mc';
+    const name = 'q' + (idx+1);
+    if(type==='mc'){
+      if(q.querySelector('input[type=radio]:checked')) n++;
+    }else if(type==='free-point' || type==='free-slope' || type==='free-line-eq' || type==='free-line-two-pts' || type==='list-points-deriv-zero' || type==='list-points-zeros' || type==='free-tangent' || type==='deriv-sign'){
+      const inp = q.querySelector('input[type=text], textarea, input[type=radio]:checked');
+      if(inp && (inp.value?.trim() || inp.type==='radio')) n++;
+    }
+  });
+  document.getElementById('progress').textContent = `${n} / ${qEls.length} answered`;
+  document.getElementById('answeredBadge').textContent = `${n} / ${qEls.length} answered`;
+}
+
+document.addEventListener('change', e=>{
+  if(e.target.matches('input, textarea')) countAnswered();
+});
+
+/* ---------- Part A: Canvas drawing for 8 MC ---------- */
+function drawAllCanvases(){
+  document.querySelectorAll('canvas[data-graph]').forEach(cv=>{
+    const kind = cv.dataset.graph;
+    const ctx = cv.getContext('2d');
+    const W = cv.width, H = cv.height;
+    ctx.clearRect(0,0,W,H);
+
+    const xmin=-10, xmax=10, ymin=-10, ymax=10;
+    const sx = x => ((x - xmin) / (xmax - xmin)) * W;
+    const sy = y => H - ((y - ymin) / (ymax - ymin)) * H;
+
+    // grid
+    ctx.lineWidth = 1; ctx.strokeStyle = "#1f2a44";
+    for(let x=-10; x<=10; x++){
+      ctx.beginPath(); ctx.moveTo(sx(x), sy(ymin)); ctx.lineTo(sx(x), sy(ymax)); ctx.stroke();
+    }
+    for(let y=-10; y<=10; y++){
+      ctx.beginPath(); ctx.moveTo(sx(xmin), sy(y)); ctx.lineTo(sx(xmax), sy(y)); ctx.stroke();
+    }
+    // axes
+    ctx.strokeStyle = "#4b5563"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(sx(0), sy(ymin)); ctx.lineTo(sx(0), sy(ymax)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(sx(xmin), sy(0)); ctx.lineTo(sx(xmax), sy(0)); ctx.stroke();
+
+    // line color
+    ctx.strokeStyle = "#60a5fa"; ctx.lineWidth = 3;
+
+    if(kind === 'line'){
+      const m = parseFloat(cv.dataset.m);
+      const b = parseFloat(cv.dataset.b);
+      ctx.beginPath();
+      let started=false;
+      for(let x=xmin; x<=xmax; x+=0.05){
+        const y = m*x + b, X = sx(x), Y = sy(y);
+        if(!started){ ctx.moveTo(X,Y); started=true; } else { ctx.lineTo(X,Y); }
+      }
+      ctx.stroke();
+    } else if(kind === 'vertical'){
+      const x = parseFloat(cv.dataset.x);
+      const X = sx(x);
+      ctx.beginPath(); ctx.moveTo(X, sy(ymin)); ctx.lineTo(X, sy(ymax)); ctx.stroke();
+    } else if(kind === 'horizontal'){
+      const y = parseFloat(cv.dataset.y);
+      const Y = sy(y);
+      ctx.beginPath(); ctx.moveTo(sx(xmin), Y); ctx.lineTo(sx(xmax), Y); ctx.stroke();
+    }
+  });
+}
+
+/* ---------- Part B: SVG coordinate planes ---------- */
+function renderCoordPlane(svg) {
+  const ds = svg.dataset;
+  const xmin = Number(ds.xmin ?? -6);
+  const xmax = Number(ds.xmax ?? 6);
+  const ymin = Number(ds.ymin ?? -6);
+  const ymax = Number(ds.ymax ?? 6);
+  const pxW = svg.getAttribute('width') ? Number(svg.getAttribute('width')) : 320;
+  const pxH = svg.getAttribute('height') ? Number(svg.getAttribute('height')) : 320;
+
+  const xUnits = xmax - xmin;
+  const yUnits = ymax - ymin;
+  const unit = Math.min(pxW / xUnits, pxH / yUnits);
+  const width = xUnits * unit;
+  const height = yUnits * unit;
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+
+  const X = (x) => (x - xmin) * unit;
+  const Y = (y) => (ymax - y) * unit;
+
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+  // grid
+  for (let x = Math.ceil(xmin); x <= Math.floor(xmax); x++) {
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', X(x)); line.setAttribute('y1', 0);
+    line.setAttribute('x2', X(x)); line.setAttribute('y2', height);
+    line.setAttribute('stroke', 'rgba(255,255,255,0.14)'); line.setAttribute('stroke-width', '1');
+    svg.appendChild(line);
+  }
+  for (let y = Math.ceil(ymin); y <= Math.floor(ymax); y++) {
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', 0); line.setAttribute('y1', Y(y));
+    line.setAttribute('x2', width); line.setAttribute('y2', Y(y));
+    line.setAttribute('stroke', 'rgba(255,255,255,0.14)'); line.setAttribute('stroke-width', '1');
+    svg.appendChild(line);
+  }
+
+  // axes
+  const xAxis = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  xAxis.setAttribute('x1', 0); xAxis.setAttribute('y1', Y(0));
+  xAxis.setAttribute('x2', width); xAxis.setAttribute('y2', Y(0));
+  xAxis.setAttribute('stroke', 'rgba(255,255,255,0.9)'); xAxis.setAttribute('stroke-width', '2');
+  svg.appendChild(xAxis);
+
+  const yAxis = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  yAxis.setAttribute('x1', X(0)); yAxis.setAttribute('y1', 0);
+  yAxis.setAttribute('x2', X(0)); yAxis.setAttribute('y2', height);
+  yAxis.setAttribute('stroke', 'rgba(255,255,255,0.9)'); yAxis.setAttribute('stroke-width', '2');
+  svg.appendChild(yAxis);
+
+  // helper to add a point + optional label
+  function addPoint(px, py, labelText){
+    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    dot.setAttribute('cx', X(px)); dot.setAttribute('cy', Y(py)); dot.setAttribute('r', 4.5);
+    dot.setAttribute('fill','#f97316'); dot.setAttribute('stroke','#111827'); dot.setAttribute('stroke-width','1');
+    svg.appendChild(dot);
+    if(labelText){
+      const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      t.textContent = labelText;
+      t.setAttribute('x', X(px)+8); t.setAttribute('y', Y(py)-8);
+      t.setAttribute('fill','rgba(255,255,255,0.95)'); t.setAttribute('font-weight','700'); t.setAttribute('font-size','14px');
+      svg.appendChild(t);
+    }
+  }
+
+  const hasSinglePoint = ds.x !== undefined || ds.pointX !== undefined;
+  const hasSegment = ds.x1 !== undefined && ds.y1 !== undefined && ds.x2 !== undefined && ds.y2 !== undefined;
+  const hasLine = (ds.slope !== undefined || ds.m !== undefined) && (ds.b !== undefined || ds.intercept !== undefined);
+  const hasCurve = ds.curveType !== undefined || ds.function !== undefined || ds.f !== undefined;
+  const labelEndpoints = (ds.labelEndpoints ?? 'true').toString() === 'true';
+
+  if (hasSinglePoint) {
+    const px = Number(ds.x ?? ds.pointX ?? 0);
+    const py = Number(ds.y ?? ds.pointY ?? 0);
+    addPoint(px, py, 'A');
+  }
+
+  if (hasSegment) {
+    const x1 = Number(ds.x1), y1 = Number(ds.y1), x2 = Number(ds.x2), y2 = Number(ds.y2);
+    const seg = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    seg.setAttribute('x1', X(x1)); seg.setAttribute('y1', Y(y1));
+    seg.setAttribute('x2', X(x2)); seg.setAttribute('y2', Y(y2));
+    seg.setAttribute('stroke','#38bdf8'); seg.setAttribute('stroke-width','3');
+    svg.appendChild(seg);
+    addPoint(x1,y1, labelEndpoints?`(${x1}, ${y1})`:null);
+    addPoint(x2,y2, labelEndpoints?`(${x2}, ${y2})`:null);
+  }
+
+  if (hasLine) {
+    const m = Number(ds.slope ?? ds.m ?? 0);
+    const b = Number(ds.b ?? ds.intercept ?? 0);
+    const xL = xmin, xR = xmax;
+    const yL = m * xL + b;
+    const yR = m * xR + b;
+    const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    ln.setAttribute('x1', X(xL)); ln.setAttribute('y1', Y(yL));
+    ln.setAttribute('x2', X(xR)); ln.setAttribute('y2', Y(yR));
+    ln.setAttribute('stroke','#a78bfa'); ln.setAttribute('stroke-width','2.5');
+    svg.insertBefore(ln, svg.firstChild);
+  }
+
+  if (hasCurve) {
+    const type = ds.curveType ?? ds.function ?? ds.f;
+    let f = null;
+    if (type === 'poly2') {
+      const a = Number(ds.a ?? 0), b = Number(ds.b ?? 0), c = Number(ds.c ?? 0);
+      f = (x) => a*x*x + b*x + c;
+    } else if (type === 'sin') {
+      const A = Number(ds.a ?? 1);
+      const k = Number(ds.k ?? 1);
+      const ph = Number(ds.phase ?? 0);
+      const off = Number(ds.offset ?? 0);
+      f = (x) => A * Math.sin(k * x + ph) + off;
+    }
+    if (typeof f === 'function') {
+      const N = 300, dx=(xmax-xmin)/N;
+      let d='';
+      for(let i=0;i<=N;i++){
+        const x = xmin + i*dx, y = f(x);
+        if(!isFinite(y)) continue;
+        d += (i? 'L':'M') + ((x - xmin)*unit) + ' ' + ((ymax - y)*unit) + ' ';
+      }
+      const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+      path.setAttribute('d', d.trim());
+      path.setAttribute('fill','none'); path.setAttribute('stroke','#34d399'); path.setAttribute('stroke-width','2.5');
+      svg.insertBefore(path, svg.firstChild);
+
+      if (ds.cx !== undefined) {
+        const px = Number(ds.cx), py = f(px);
+        if (isFinite(py)) addPoint(px, py, 'A');
+      }
+
+      // optional marks
+      const markZeros = (ds.markZeros ?? '').toString() === 'true';
+      const markExtrema = (ds.markExtrema ?? '').toString() === 'true';
+
+      // sample arrays for detection
+      const xs=[], ys=[];
+      for(let i=0;i<=N;i++){ const x=xmin+i*dx; xs.push(x); ys.push(f(x)); }
+
+      if (markExtrema){
+        const ex=[];
+        for(let i=1;i<N;i++){
+          const yl=ys[i-1], y0=ys[i], yr=ys[i+1];
+          if((yl<y0 && y0>yr) || (yl>y0 && y0<yr)){
+            const denom = (yl - 2*y0 + yr);
+            let xstar = xs[i];
+            if (Math.abs(denom)>1e-6) xstar = xs[i] + 0.5*dx*(yl-yr)/denom;
+            const ystar = f(xstar);
+            if (isFinite(ystar)) ex.push({x:xstar,y:ystar});
+          }
+        }
+        // dedup by x
+        const ded=[];
+        ex.forEach(p=>{ if(!ded.some(q=>Math.abs(q.x-p.x)<0.3)) ded.push(p); });
+        ded.forEach(p=>addPoint(p.x,p.y,`(${round1(p.x)}, ${round1(p.y)})`));
+      }
+
+      if (markZeros){
+        const z=[];
+        for(let i=1;i<=N;i++){
+          const ya=ys[i-1], yb=ys[i];
+          if((ya===0)||(ya<0&&yb>0)||(ya>0&&yb<0)){
+            const xa=xs[i-1], xb=xs[i];
+            const t = ya === yb ? 0 : ya/(ya - yb);
+            const xr = xa + t*(xb - xa);
+            z.push(xr);
+          }
+        }
+        const zded=[];
+        z.forEach(x=>{ if(!zded.some(q=>Math.abs(q-x)<0.3)) zded.push(x); });
+        zded.forEach(x=>addPoint(x,0,`(${round1(x)}, 0.0)`));
+      }
+    }
+  }
+}
+
+/* ---------- Grading utilities ---------- */
+const EPS = 1e-2; // strict numeric comparison
+const TOL = 0.35; // tolerance for approximate graph-reading comparisons
+
+function round1(n){ return (Math.round(n*10)/10).toFixed(1).replace('-0.0','0.0'); }
+
+function parseFractionOrNumber(s){
+  s = s.trim();
+  if (/^[+-]?\d+\/\d+$/.test(s)){
+    const [a,b]=s.split('/').map(Number);
+    if(b===0) return NaN;
+    return a/b;
+  }
+  const num = Number(s);
+  return isNaN(num) ? NaN : num;
+}
+
+function parsePoint(str){
+  // accepts "(x, y)" or "x,y" with optional spaces; numbers or fractions
+  const m = str.trim().match(/^\(?\s*([+-]?\d+(?:\.\d+)?(?:\/\d+)?)\s*,\s*([+-]?\d+(?:\.\d+)?(?:\/\d+)?)\s*\)?$/);
+  if(!m) return null;
+  const x = parseFractionOrNumber(m[1]);
+  const y = parseFractionOrNumber(m[2]);
+  if(!isFinite(x)||!isFinite(y)) return null;
+  return {x,y};
+}
+
+function parsePointsList(text){
+  // split by ) , or newline; pull pairs via regex globally
+  const pts=[];
+  const re = /\(?\s*([+-]?\d+(?:\.\d+)?(?:\/\d+)?)\s*,\s*([+-]?\d+(?:\.\d+)?(?:\/\d+)?)\s*\)?/g;
+  let m;
+  while((m=re.exec(text))!==null){
+    const x = parseFractionOrNumber(m[1]);
+    const y = parseFractionOrNumber(m[2]);
+    if(isFinite(x)&&isFinite(y)) pts.push({x,y});
+  }
+  return pts;
+}
+
+function eqNum(a,b,tol=EPS){ return Math.abs(a-b) <= tol; }
+function near(a,b,tol=TOL){ return Math.abs(a-b) <= tol; }
+
+/* ---------- Build correct answers programmatically for free-response ---------- */
+function getQ10Slope(){
+  const svg = document.querySelector('#q10-plane');
+  const x1=Number(svg.dataset.x1), y1=Number(svg.dataset.y1);
+  const x2=Number(svg.dataset.x2), y2=Number(svg.dataset.y2);
+  return (y2 - y1) / (x2 - x1);
+}
+function getQ11Line(){
+  const svg = document.querySelector('#q11-plane');
+  return { m: Number(svg.dataset.slope ?? svg.dataset.m), b: Number(svg.dataset.b ?? svg.dataset.intercept) };
+}
+function getQ14DerivSign(){
+  const svg = document.querySelector('#q14-plane');
+  const a=Number(svg.dataset.a), b=Number(svg.dataset.b), cx=Number(svg.dataset.cx);
+  const deriv = 2*a*cx + b;
+  return deriv>=0 ? 'Positive' : 'Negative';
+}
+function getQ15Extrema(){
+  // y = A sin(kx + phase) + off with A=2,k=1,phase=0
+  const svg = document.querySelector('#q15-plane');
+  const A=Number(svg.dataset.a), k=Number(svg.dataset.k), phase=Number(svg.dataset.phase||0), off=Number(svg.dataset.offset||0);
+  const xmin=Number(svg.dataset.xmin), xmax=Number(svg.dataset.xmax);
+  // derivative zero => cos(kx+phase)=0 => kx+phase = π/2 + nπ
+  const pts=[];
+  for(let n=-10;n<=10;n++){
+    const x = (Math.PI/2 + n*Math.PI - phase)/k;
+    if(x>=xmin && x<=xmax){
+      const y = A*Math.sin(k*x + phase) + off;
+      pts.push({x,y});
+    }
+  }
+  return pts;
+}
+function getQ16Zeros(){
+  // f' = cos(x); zeros at x=π/2 + nπ; y=0
+  const svg = document.querySelector('#q16-plane');
+  const xmin=Number(svg.dataset.xmin), xmax=Number(svg.dataset.xmax);
+  const pts=[];
+  for(let n=-10;n<=10;n++){
+    const x = Math.PI/2 + n*Math.PI;
+    if(x>=xmin && x<=xmax) pts.push({x, y:0});
+  }
+  return pts;
+}
+
+/* ---------- Quiz logic ---------- */
+const submitBtn = document.getElementById('submitBtn');
+const resetBtn = document.getElementById('resetBtn');
+const resultsEl = document.getElementById('results');
+const scoreText = document.getElementById('scoreText');
+
+function lockInputs(lock){
+  document.querySelectorAll('input, textarea').forEach(inp=>{
+    if (inp.type==='button') return;
+    if (inp.type==='radio' || inp.type==='text' || inp.tagName==='TEXTAREA') inp.disabled = lock;
+  });
+}
+
+function grade(){
+  const questions = Array.from(document.querySelectorAll('.q'));
+  let correctCount = 0;
+
+  questions.forEach((q, idx)=>{
+    const type = q.dataset.type || 'mc';
+    const exp = q.querySelector('.explain');
+    let userStr = '';
+    let ok = false;
+
+    // clean old feedback
+    let fb = q.querySelector('.feedback-line');
+    if(!fb){
+      fb = document.createElement('div');
+      fb.className = 'feedback-line';
+      q.appendChild(fb);
+    }
+
+    if(type==='mc'){
+      const checked = q.querySelector('input[type=radio]:checked');
+      const correct = q.dataset.correct;
+      userStr = checked ? checked.value : '(no answer)';
+      ok = !!checked && (checked.value === correct);
+      fb.innerHTML = ok
+        ? `<div class="correct">✔ Correct — Your answer: <strong>${userStr}</strong></div>`
+        : `<div class="incorrect">✖ Incorrect — Your answer: <strong>${userStr}</strong> &nbsp;|&nbsp; Correct: <strong>${correct}</strong></div>`;
+
+    } else if(type==='free-point'){
+      const inp = q.querySelector('input[type=text]');
+      userStr = (inp.value||'').trim();
+      const svgSel = q.dataset.figure;
+      const svg = document.querySelector(svgSel);
+      const cx = Number(svg.dataset.x), cy = Number(svg.dataset.y);
+      const p = parsePoint(userStr);
+      if(p) ok = near(p.x, cx) && near(p.y, cy);
+      fb.innerHTML = ok
+        ? `<div class="correct">✔ Correct — (${p.x.toFixed(2)}, ${p.y.toFixed(2)})</div>`
+        : `<div class="incorrect">✖ Incorrect — Correct: <strong>(${cx}, ${cy})</strong></div>`;
+
+    } else if(type==='free-slope'){
+      const inp = q.querySelector('input[type=text]');
+      userStr = (inp.value||'').trim();
+      const mUser = parseFractionOrNumber(userStr);
+      const mTrue = getQ10Slope();
+      if(isFinite(mUser)) ok = Math.abs(mUser - mTrue) <= 1e-3 || Math.abs(mUser - mTrue) <= 0.01;
+      const showTrue = (Math.abs(mTrue - Math.round(mTrue)) < 1e-9) ? String(Math.round(mTrue)) : mTrue.toFixed(2);
+      fb.innerHTML = ok
+        ? `<div class="correct">✔ Correct — m ≈ <strong>${mUser}</strong></div>`
+        : `<div class="incorrect">✖ Incorrect — Correct slope: <strong>${showTrue}</strong> (i.e., 1/2)</div>`;
+
+    } else if(type==='free-line-eq'){
+      const {m:builtM, b:builtB} = getQ11Line();
+      const inp = q.querySelector('input[type=text]');
+      userStr = (inp.value||'').trim().replace(/\s+/g,'');
+      // accept forms like y=0.5x-1 or y=1/2x-1
+      const m = (()=>{
+        const mMatch = userStr.match(/^y=([+-]?\d+(?:\.\d+)?(?:\/\d+)?)x([+-].+)?$/i);
+        if(!mMatch) return NaN;
+        return parseFractionOrNumber(mMatch[1]);
+      })();
+      const b = (()=>{
+        const bMatch = userStr.match(/^y=[^x]*x([+-]\d+(?:\.\d+)?)$/i);
+        if(bMatch) return Number(bMatch[1]);
+        // also allow ...x+(-1)
+        const bMatch2 = userStr.match(/^y=[^x]*x\+?\((-?\d+(?:\.\d+)?)\)$/i);
+        if(bMatch2) return Number(bMatch2[1]);
+        // allow y=mx-1 without x (if m=0)
+        const bOnly = userStr.match(/^y=([+-]?\d+(?:\.\d+)?)$/i);
+        if(bOnly && Math.abs(builtM) < 1e-9) return Number(bOnly[1]);
+        return NaN;
+      })();
+      ok = isFinite(m)&&isFinite(b)&&eqNum(m,builtM,1e-3)&&eqNum(b,builtB,1e-3);
+      fb.innerHTML = ok
+        ? `<div class="correct">✔ Correct — y = ${m.toFixed(3).replace(/\.?0+$/,'')}x ${b<0?'-':'+'} ${Math.abs(b).toFixed(3).replace(/\.?0+$/,'')}</div>`
+        : `<div class="incorrect">✖ Incorrect — Correct: <strong>y = 0.5x − 1</strong></div>`;
+
+    } else if(type==='free-line-two-pts'){
+      const inp = q.querySelector('input[type=text]');
+      userStr = (inp.value||'').trim().replace(/\s+/g,'');
+      // compute true m,b
+      const mTrue = -1, bTrue = 2;
+      const m = (()=>{
+        const mMatch = userStr.match(/^y=([+-]?\d+(?:\.\d+)?(?:\/\d+)?)x([+-].+)?$/i);
+        if(!mMatch) return NaN;
+        return parseFractionOrNumber(mMatch[1]);
+      })();
+      const b = (()=>{
+        const bMatch = userStr.match(/^y=[^x]*x([+-]\d+(?:\.\d+)?)$/i);
+        if(bMatch) return Number(bMatch[1]);
+        const bMatch2 = userStr.match(/^y=[^x]*x\+?\((-?\d+(?:\.\d+)?)\)$/i);
+        if(bMatch2) return Number(bMatch2[1]);
+        const bOnly = userStr.match(/^y=([+-]?\d+(?:\.\d+)?)$/i);
+        if(bOnly && Math.abs(mTrue) < 1e-9) return Number(bOnly[1]);
+        return NaN;
+      })();
+      ok = isFinite(m)&&isFinite(b)&&eqNum(m,mTrue,1e-3)&&eqNum(b,bTrue,1e-3);
+      fb.innerHTML = ok
+        ? `<div class="correct">✔ Correct — y = ${m.toFixed(3).replace(/\.?0+$/,'')}x ${b<0?'-':'+'} ${Math.abs(b).toFixed(3).replace(/\.?0+$/,'')}</div>`
+        : `<div class="incorrect">✖ Incorrect — Correct: <strong>y = -x + 2</strong></div>`;
+
+    } else if(type==='deriv-sign'){
+      const name = 'q' + (idx+1);
+      const checked = q.querySelector('input[type=radio]:checked');
+      const user = checked ? checked.value : null;
+      userStr = user || '(no answer)';
+      const sign = getQ14DerivSign();
+      ok = user === sign;
+      fb.innerHTML = ok
+        ? `<div class="correct">✔ Correct — Derivative is ${sign} at A.</div>`
+        : `<div class="incorrect">✖ Incorrect — Correct: <strong>${sign}</strong></div>`;
+
+    } else if(type==='list-points-deriv-zero'){
+      const txt = q.querySelector('textarea').value || '';
+      userStr = txt.trim();
+      const expect = getQ15Extrema(); // array of {x,y}
+      const got = parsePointsList(userStr);
+      let matched = 0;
+      const used = new Array(expect.length).fill(false);
+      for(const p of got){
+        for(let i=0;i<expect.length;i++){
+          if(used[i]) continue;
+          if(near(p.x, expect[i].x) && near(p.y, expect[i].y)) { used[i]=true; matched++; break; }
+        }
+      }
+      ok = matched === expect.length;
+      const expectFmt = expect.map(p=>`(${round1(p.x)}, ${round1(p.y)})`).join(', ');
+      fb.innerHTML = ok
+        ? `<div class="correct">✔ Correct — matched all points.</div>`
+        : `<div class="incorrect">✖ Partial/Incorrect — Expected approx: <strong>${expectFmt}</strong></div>`;
+
+    } else if(type==='list-points-zeros'){
+      const txt = q.querySelector('textarea').value || '';
+      userStr = txt.trim();
+      const expect = getQ16Zeros();
+      const got = parsePointsList(userStr);
+      let matched = 0;
+      const used = new Array(expect.length).fill(false);
+      for(const p of got){
+        for(let i=0;i<expect.length;i++){
+          if(used[i]) continue;
+          if(near(p.x, expect[i].x) && near(p.y, 0)) { used[i]=true; matched++; break; }
+        }
+      }
+      ok = matched === expect.length;
+      const expectFmt = expect.map(p=>`(${round1(p.x)}, 0.0)`).join(', ');
+      fb.innerHTML = ok
+        ? `<div class="correct">✔ Correct — matched all zeros.</div>`
+        : `<div class="incorrect">✖ Partial/Incorrect — Expected approx: <strong>${expectFmt}</strong></div>`;
+
+    } else if(type==='free-tangent'){
+      const inp = q.querySelector('input[type=text]');
+      userStr = (inp.value||'').trim().replace(/\s+/g,'');
+      // true: y=5x-7
+      const mMatch = userStr.match(/^y=([+-]?\d+(?:\.\d+)?(?:\/\d+)?)x([+-].+)?$/i);
+      const bMatch = userStr.match(/^y=[^x]*x([+-]\d+(?:\.\d+)?)$/i) || userStr.match(/^y=[^x]*x\+?\((-?\d+(?:\.\d+)?)\)$/i);
+      const m = mMatch ? parseFractionOrNumber(mMatch[1]) : NaN;
+      const b = bMatch ? Number((bMatch[1]||bMatch[2])) : NaN;
+      ok = isFinite(m)&&isFinite(b)&&eqNum(m,5,1e-3)&&eqNum(b,-7,1e-3);
+      fb.innerHTML = ok
+        ? `<div class="correct">✔ Correct — y = 5x − 7</div>`
+        : `<div class="incorrect">✖ Incorrect — Correct: <strong>y = 5x − 7</strong></div>`;
+    }
+
+    if (ok) correctCount++;
+    exp.style.display = 'block';
+  });
+
+  const total = document.querySelectorAll('.q').length;
+  const pct = Math.round((correctCount / total) * 100);
+  scoreText.textContent = `Score: ${correctCount} / ${total} (${pct}%)`;
+  resultsEl.style.display = 'block';
+
+  lockInputs(true);
+  submitBtn.disabled = true;
+}
+
+submitBtn.addEventListener('click', grade);
+
+resetBtn.addEventListener('click', ()=>{
+  document.querySelectorAll('input[type=radio]').forEach(i=>i.checked=false);
+  document.querySelectorAll('input[type=text], textarea').forEach(i=>i.value='');
+  document.querySelectorAll('.explain').forEach(e=>e.style.display='none');
+  document.querySelectorAll('.feedback-line').forEach(e=>e.remove());
+  resultsEl.style.display='none';
+  submitBtn.disabled=false;
+  lockInputs(false);
+  countAnswered();
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+/* init */
+drawAllCanvases();
+document.querySelectorAll('svg.coord').forEach(renderCoordPlane);
+countAnswered();
+window.addEventListener('resize', drawAllCanvases);
+</script>
+</body>
+</html>
